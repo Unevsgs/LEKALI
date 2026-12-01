@@ -53,8 +53,11 @@ Scope: every link and action in the header, mega-menu, mobile tab bar, footer, a
 - Mobile navigation is the bottom tab bar (there is no slide-out drawer). The mega-menu closes on Escape, outside click and navigation.
 - Hash links (`#fees`, `#returns`, `#contact`) scroll to their section after navigation.
 
+## Step 3 additions
+- Seller Center tabs (Listings, Orders, Verification) via `/seller?tab=...`; New listing / Edit open a dialog; Eye icon links to the live product page.
+- Admin listing Hide/Restore now affects the storefront immediately.
+
 ## Not yet built (needs a decision or credentials)
 - Online payments (eSewa, Khalti, Fonepay, ConnectIPS) need merchant accounts and keys. They are shown disabled at checkout.
 - Google Maps pin on addresses needs a Maps API key.
 - Disputes queue comes with the escrow step.
-- The seller listing form and seller order dashboard come with the catalog step.

@@ -1,11 +1,13 @@
 import { useSearchParams } from 'react-router-dom';
 import { searchProducts } from './search';
 import { ProductGrid } from './ProductGrid';
+import { useCatalog } from './CatalogProvider';
 
 export function SearchPage() {
   const [params] = useSearchParams();
   const q = params.get('q')?.trim() ?? '';
-  const results = searchProducts(q);
+  const { products } = useCatalog();
+  const results = searchProducts(products, q);
 
   return (
     <div className="container-x pt-8">

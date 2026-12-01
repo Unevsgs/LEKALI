@@ -32,6 +32,7 @@ interface ProductBase {
   rating: number;
   reviews: number;
   location: string;
+  description?: string;
 }
 
 export type Product =

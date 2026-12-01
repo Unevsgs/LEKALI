@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { AddressForm } from '@/features/account/AddressForm';
 import { ADDRESS_COLUMNS, type Address } from '@/features/account/address-types';
 import { useCart } from './CartProvider';
+import { CartSkeleton } from './CartSkeleton';
 
 const onlineMethods = ['eSewa', 'Khalti', 'Fonepay', 'ConnectIPS'];
 
@@ -25,7 +26,7 @@ function describeOrderError(message: string) {
 
 export function CheckoutPage() {
   const { profile } = useAuth();
-  const { lines, subtotal, deliveryFee, total, clear } = useCart();
+  const { lines, loading: cartLoading, subtotal, deliveryFee, total, clear } = useCart();
   const navigate = useNavigate();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -73,6 +74,8 @@ export function CheckoutPage() {
     toast.success(`Order ${row.order_number} placed`, { description: 'Pay in cash when it arrives. Track it in My Orders.' });
     navigate('/account/orders', { replace: true });
   }
+
+  if (cartLoading) return <CartSkeleton eyebrow="Checkout" title="Almost there" />;
 
   if (lines.length === 0) {
     return (

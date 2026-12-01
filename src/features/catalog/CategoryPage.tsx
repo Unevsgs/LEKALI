@@ -2,13 +2,14 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronRight, LayoutGrid } from 'lucide-react';
 import { usePreferences } from '@/lib/preferences';
 import { findCategory } from './categories';
-import { products } from './placeholder-products';
+import { useCatalog } from './CatalogProvider';
 import { ProductGrid } from './ProductGrid';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
 export function CategoryPage() {
   const { slug } = useParams();
   const { lang } = usePreferences();
+  const { products } = useCatalog();
   const isAll = slug === 'all';
   const category = findCategory(slug);
 

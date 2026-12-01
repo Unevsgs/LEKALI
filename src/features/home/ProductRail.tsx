@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductCard } from '@/features/catalog/ProductCard';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
+import { CardSkeleton } from '@/features/catalog/CatalogStates';
 import type { Product } from '@/features/catalog/types';
 import { SectionHeading } from './SectionHeading';
 
@@ -13,11 +15,14 @@ interface Props {
 
 export function ProductRail({ eyebrow, title, products, action }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
+  const { status } = useCatalog();
 
   const scroll = (dir: number) => {
     const el = scroller.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
   };
+
+  if (status === 'error' || (status === 'ready' && products.length === 0)) return null;
 
   return (
     <section className="mt-20">
@@ -42,9 +47,9 @@ export function ProductRail({ eyebrow, title, products, action }: Props) {
         ref={scroller}
         className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 sm:scroll-px-6 sm:px-6 lg:scroll-px-8 lg:px-8 2xl:px-[calc((100vw_-_1440px)/2_+_2rem)]"
       >
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} className="w-[260px] shrink-0 snap-start sm:w-[290px]" />
-        ))}
+        {status === 'loading'
+          ? Array.from({ length: 5 }, (_, i) => <CardSkeleton key={i} className="w-[260px] shrink-0 sm:w-[290px]" />)
+          : products.map((p) => <ProductCard key={p.id} product={p} className="w-[260px] shrink-0 snap-start sm:w-[290px]" />)}
       </div>
     </section>
   );

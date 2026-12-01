@@ -5,9 +5,12 @@ import { toast } from 'sonner';
 import { formatNPR } from '@/lib/format';
 import { EmptyState, PageHeading } from '@/components/EmptyState';
 import { maxQuantity, useCart, type CartLine } from './CartProvider';
+import { CartSkeleton } from './CartSkeleton';
 
 export function CartPage() {
-  const { lines, count, subtotal, deliveryFee, total } = useCart();
+  const { lines, loading, count, subtotal, deliveryFee, total } = useCart();
+
+  if (loading) return <CartSkeleton eyebrow="Cart" title="Your cart" />;
 
   if (lines.length === 0) {
     return (

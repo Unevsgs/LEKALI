@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Flame } from 'lucide-react';
 import { discountPercent, formatNPR } from '@/lib/format';
 import { usePreferences } from '@/lib/preferences';
-import { flashDeals } from '@/features/catalog/placeholder-products';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
 
 function msUntilMidnight() {
   const now = new Date();
@@ -37,6 +37,9 @@ function TimeBox({ value, label }: { value: number; label: string }) {
 export function FlashDeals() {
   const { t } = usePreferences();
   const [h, m, s] = useCountdown();
+  const { status, flashDeals } = useCatalog();
+
+  if (status === 'error' || (status === 'ready' && flashDeals.length === 0)) return null;
 
   return (
     <section className="container-x mt-20">
@@ -60,6 +63,7 @@ export function FlashDeals() {
         </div>
 
         <div className="no-scrollbar -mx-5 mt-8 flex snap-x gap-3 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
+          {status === 'loading' && Array.from({ length: 6 }, (_, i) => <div key={i} aria-hidden className="shimmer h-[300px] w-[180px] shrink-0 rounded-2xl bg-[#0A0A0B]/80 lg:w-auto" />)}
           {flashDeals.map(({ product, soldPercent }, i) => (
             <motion.article
               key={product.id}

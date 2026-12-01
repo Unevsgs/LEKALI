@@ -23,7 +23,7 @@ export function AdminOverview() {
       const [orders, kyc, listings] = await Promise.all([
         supabase.from('orders').select('status, total'),
         supabase.from('seller_profiles').select('user_id', { count: 'exact', head: true }).eq('kyc_status', 'submitted'),
-        supabase.from('products').select('id', { count: 'exact', head: true }).eq('active', true),
+        supabase.from('products').select('id', { count: 'exact', head: true }).eq('active', true).eq('blocked', false),
       ]);
       if (!alive) return;
       if (orders.error || kyc.error || listings.error) {

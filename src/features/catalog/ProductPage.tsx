@@ -7,7 +7,9 @@ import { usePreferences } from '@/lib/preferences';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 import { maxQuantity } from '@/features/cart/CartProvider';
 import { findCategory } from './categories';
-import { products } from './placeholder-products';
+import { useCatalog } from './CatalogProvider';
+import { CatalogError } from './CatalogStates';
+import type { Product } from './types';
 import { ctaKey, priceSuffix, TemplateDetails, templateLabel } from './ProductCard';
 import { ProductRail } from '@/features/home/ProductRail';
 import { EnquiryDialog } from './EnquiryDialog';
@@ -21,13 +23,33 @@ const assurances = [
 
 export function ProductPage() {
   const { id } = useParams();
-  const product = products.find((p) => p.id === id);
+  const { status, byId } = useCatalog();
+  if (status === 'loading') return <ProductSkeleton />;
+  if (status === 'error') return <div className="container-x pt-8"><CatalogError /></div>;
+  const product = byId(id);
   if (!product) return <NotFoundPage />;
-  return <ProductView key={product.id} productId={product.id} />;
+  return <ProductView key={product.id} product={product} />;
 }
 
-function ProductView({ productId }: { productId: string }) {
-  const product = products.find((p) => p.id === productId)!;
+function ProductSkeleton() {
+  return (
+    <div className="container-x pt-8" role="status" aria-label="Loading listing">
+      <div className="shimmer h-4 w-48 rounded-full bg-muted" />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+        <div className="shimmer aspect-square rounded-[2rem] bg-muted" />
+        <div className="space-y-4">
+          <div className="shimmer h-4 w-1/3 rounded-full bg-muted" />
+          <div className="shimmer h-10 w-4/5 rounded-2xl bg-muted" />
+          <div className="shimmer h-10 w-1/3 rounded-2xl bg-muted" />
+          <div className="shimmer h-40 rounded-3xl bg-muted" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductView({ product }: { product: Product }) {
+  const { products } = useCatalog();
   const { t, lang } = usePreferences();
   const [params, setParams] = useSearchParams();
   const { purchasable, saved, addToCart, buyNow, toggleWishlist } = useProductActions(product);
@@ -91,6 +113,8 @@ function ProductView({ productId }: { productId: string }) {
           </div>
 
           <div className="mt-5"><TemplateDetails product={product} /></div>
+
+          {product.description && <p className="mt-5 whitespace-pre-line text-sm leading-[1.6] text-muted-foreground">{product.description}</p>}
 
           <div className="mt-8 rounded-3xl border bg-card/40 p-5">
             {purchasable ? (

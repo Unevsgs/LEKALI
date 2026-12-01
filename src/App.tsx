@@ -7,6 +7,7 @@ import { HomePage } from '@/features/home/HomePage';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
+import { CatalogProvider } from '@/features/catalog/CatalogProvider';
 import { CartProvider } from '@/features/cart/CartProvider';
 import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
 import { MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
@@ -42,6 +43,7 @@ function App() {
   return (
     <PreferencesProvider>
       <AuthProvider>
+        <CatalogProvider>
         <CartProvider>
           <WishlistProvider>
             <BrowserRouter>
@@ -81,6 +83,7 @@ function App() {
             </BrowserRouter>
           </WishlistProvider>
         </CartProvider>
+        </CatalogProvider>
       </AuthProvider>
     </PreferencesProvider>
   );

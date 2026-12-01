@@ -1,5 +1,5 @@
 import { categories } from './categories';
-import { products } from './placeholder-products';
+import type { Product } from './types';
 
 const romanizedSynonyms: Record<string, string> = {
   chiya: 'tea',
@@ -26,7 +26,7 @@ function expandQuery(query: string) {
     .map((word) => [word, romanizedSynonyms[word]].filter(Boolean) as string[]);
 }
 
-export function searchProducts(query: string) {
+export function searchProducts(products: Product[], query: string) {
   const groups = expandQuery(query);
   if (groups.length === 0) return [];
   return products.filter((p) => {

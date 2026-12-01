@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { products } from '@/features/catalog/placeholder-products';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
 import type { Product } from '@/features/catalog/types';
 
 const STORAGE_KEY = 'lekali.wishlist.v1';
@@ -22,6 +22,7 @@ function readStored(): string[] {
 const WishlistContext = createContext<WishlistValue | null>(null);
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
+  const { byId } = useCatalog();
   const [ids, setIds] = useState<string[]>(readStored);
 
   useEffect(() => {
@@ -40,8 +41,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<WishlistValue>(
-    () => ({ items: ids.flatMap((id) => products.filter((p) => p.id === id)), has, toggle }),
-    [ids, has, toggle],
+    () => ({ items: ids.flatMap((id) => byId(id) ?? []), has, toggle }),
+    [ids, has, toggle, byId],
   );
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;

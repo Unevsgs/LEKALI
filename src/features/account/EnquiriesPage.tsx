@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { formatNPR } from '@/lib/format';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/features/auth/FormBits';
-import { products } from '@/features/catalog/placeholder-products';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
 import { formatDate } from './OrdersPage';
 
 interface Inquiry {
@@ -34,6 +34,7 @@ const statusClass: Record<string, string> = {
 };
 
 export function EnquiriesPage() {
+  const { byId } = useCatalog();
   const [items, setItems] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -72,7 +73,7 @@ export function EnquiriesPage() {
       ) : (
         <ul className="mt-6 space-y-3">
           {items.map((q) => {
-            const product = products.find((p) => p.id === q.product_id);
+            const product = byId(q.product_id);
             const meta = kindMeta[q.kind];
             return (
               <li key={q.id} className="flex gap-4 rounded-2xl border bg-card/50 p-4">

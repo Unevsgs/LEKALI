@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { formatNPR } from '@/lib/format';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/features/auth/FormBits';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 export interface OrderItem {
   id: string;
@@ -51,13 +52,15 @@ export function formatDate(iso: string) {
 }
 
 export function OrdersPage() {
+  const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase.from('orders').select(ORDER_COLUMNS).order('created_at', { ascending: false });
+    if (!user) return;
+    const { data, error: err } = await supabase.from('orders').select(ORDER_COLUMNS).eq('buyer_id', user.id).order('created_at', { ascending: false });
     if (err) {
       console.error('orders load failed', err);
       setError(true);
@@ -66,7 +69,7 @@ export function OrdersPage() {
       setOrders((data ?? []) as unknown as Order[]);
     }
     setLoading(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     load();

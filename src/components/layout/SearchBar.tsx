@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Search, X } from 'lucide-react';
 import { usePreferences } from '@/lib/preferences';
 import { searchCategories, searchProducts } from '@/features/catalog/search';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
 import { formatNPR } from '@/lib/format';
 
 const popular = ['chiya', 'pashmina', 'mobile', 'maha', 'laptop'];
@@ -10,6 +11,7 @@ const popular = ['chiya', 'pashmina', 'mobile', 'maha', 'laptop'];
 export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
   const { t } = usePreferences();
   const navigate = useNavigate();
+  const { products } = useCatalog();
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -35,7 +37,7 @@ export function SearchBar({ initialQuery = '' }: { initialQuery?: string }) {
     go(query);
   };
 
-  const productHits = searchProducts(query).slice(0, 4);
+  const productHits = searchProducts(products, query).slice(0, 4);
   const categoryHits = searchCategories(query).slice(0, 3);
 
   return (

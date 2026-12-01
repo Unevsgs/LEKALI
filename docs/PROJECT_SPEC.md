@@ -69,7 +69,7 @@ profiles, seller_profiles, kyc_documents, addresses, categories, category_attrib
 - Theme tokens (dark + light), Inter Tight + Unbounded fonts, noise + glow background
 - Layout shell: sticky glass header with search, mega-menu of all categories, theme + EN/NE toggle, mobile bottom tab bar, footer
 - Home page: hero carousel, category bento grid, flash deal countdown, Trending rail, Ilam Tea Picks rail, adaptive product cards (physical / perishable / origin / digital / classified / service / vehicle), Lekali Protect explainer, sell CTA
-- Placeholder data in `src/features/catalog/placeholder-products.ts` + `categories.ts`; working category, all-categories and search pages (Romanized synonyms like "chiya")
+- Catalog data now lives in the `products` table (see Step 3); `categories.ts` is static; working category, all-categories and search pages (Romanized synonyms like "chiya")
 - EN/NE strings + theme in `src/lib/preferences.tsx` (lightweight context, to be replaced by i18next)
 - Sell / Cart / Account show "coming soon" previews until Steps 2–6
 
@@ -110,7 +110,15 @@ See `docs/NAV_AUDIT.md` for the full route table.
 - ComingSoon placeholder removed.
 
 **Known gaps (next steps)**
-- Storefront still renders the bundled catalog; listing moderation hides items in the database but not yet on the storefront until the catalog reads from `products`.
-- Adaptive listing form for verified sellers, seller order dashboard, disputes queue (escrow step), online payment gateways, Google Maps address pin.
+- Disputes queue (escrow step), online payment gateways, Google Maps address pin, public store pages (`/store/:slug`), reviews.
 
-### Next: Step 3 — Catalog + adaptive product engine (read storefront from `products`, seller listing form)
+### Step 3 — Catalog + adaptive product engine — DONE
+- Migration `seller_listings_live_catalog`: `products` gains `seller_id`, `original_price`, `location`, `description`, `attributes` (jsonb, template details), `rating`, `reviews`, `seller_verified`, `deal_sold_percent`, `featured_rank`, `blocked`; id default `l_xxxxxxxxxx`. `order_items.seller_id` snapshot. Seed p1–p17 backfilled.
+- RLS: public reads `active AND NOT blocked`; sellers read own listings and order_items/orders containing their items (`is_order_seller` SECURITY DEFINER helper). No direct product write grants.
+- RPCs: `seller_save_listing` (verified + approved store only; validates template, price, stock, text, attributes size; seller name/badge from store), `seller_set_listing_active` (own only), `seller_set_order_status` (placed→confirmed→packed→shipped, single-seller orders only, audited). `admin_set_product_active` now sets `blocked` so sellers cannot undo moderation. `place_order` ignores blocked items, blocks self-purchase, records seller_id.
+- Storage: public `listing-images` bucket (5 MB, jpeg/png/webp), writes limited to `<uid>/` folder.
+- Frontend: `CatalogProvider` (loads live catalog, trending by `featured_rank`, flash deals by `deal_sold_percent`), `product-row.ts` (row → `Product` mapper), `CatalogStates` (skeletons + retry). Home, flash deals, category, search, header suggestions, product page, cart, checkout, wishlist and enquiries read the live catalog. Bundled placeholder catalog deleted.
+- Seller Center (verified): tabs Listings / Orders / Verification. Adaptive `ListingForm` driven by `listing-fields.ts` (per-template field specs for all 8 templates), photo upload, edit, pause/resume; `SellerOrders` with delivery address and next-step actions.
+- Buyer My Orders now filters by `buyer_id` (sellers can also read orders containing their items).
+
+### Next: Step 4 — Escrow + disputes (dispute filing, admin disputes queue, payout ledger)

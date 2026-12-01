@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { products } from '@/features/catalog/placeholder-products';
+import { useCatalog } from '@/features/catalog/CatalogProvider';
 import type { Product } from '@/features/catalog/types';
 
 const STORAGE_KEY = 'lekali.cart.v1';
@@ -12,6 +12,7 @@ export interface CartLine {
 
 interface CartValue {
   lines: CartLine[];
+  loading: boolean;
   count: number;
   subtotal: number;
   deliveryFee: number;
@@ -54,6 +55,7 @@ function readStored(): Stored {
 const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { byId, status } = useCatalog();
   const [stored, setStored] = useState<Stored>(readStored);
 
   useEffect(() => {
@@ -63,29 +65,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const lines = useMemo<CartLine[]>(
     () =>
       Object.entries(stored).flatMap(([id, quantity]) => {
-        const product = products.find((p) => p.id === id);
+        const product = byId(id);
         return product && isPurchasable(product) ? [{ product, quantity: Math.min(quantity, maxQuantity(product)) }] : [];
       }),
-    [stored],
+    [stored, byId],
   );
 
   const add = useCallback((productId: string, quantity = 1) => {
-    const product = products.find((p) => p.id === productId);
+    const product = byId(productId);
     if (!product || !isPurchasable(product)) return;
     setStored((s) => ({ ...s, [productId]: Math.min((s[productId] ?? 0) + quantity, maxQuantity(product)) }));
-  }, []);
+  }, [byId]);
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
-    const product = products.find((p) => p.id === productId);
-    if (!product) return;
+    const product = byId(productId);
     setStored((s) => {
       if (quantity < 1) {
         const { [productId]: _removed, ...rest } = s;
         return rest;
       }
-      return { ...s, [productId]: Math.min(quantity, maxQuantity(product)) };
+      return product ? { ...s, [productId]: Math.min(quantity, maxQuantity(product)) } : s;
     });
-  }, []);
+  }, [byId]);
 
   const remove = useCallback((productId: string) => setQuantity(productId, 0), [setQuantity]);
   const clear = useCallback(() => setStored({}), []);
@@ -95,6 +96,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const deliveryFee = deliveryFeeFor(subtotal);
     return {
       lines,
+      loading: status === 'loading',
       count: lines.reduce((sum, l) => sum + l.quantity, 0),
       subtotal,
       deliveryFee,
@@ -104,7 +106,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       remove,
       clear,
     };
-  }, [lines, add, setQuantity, remove, clear]);
+  }, [lines, status, add, setQuantity, remove, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

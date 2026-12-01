@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpDown, PackageOpen } from 'lucide-react';
 import { ProductCard } from './ProductCard';
 import type { Product } from './types';
+import { useCatalog } from './CatalogProvider';
+import { CatalogError, GridSkeleton } from './CatalogStates';
 
 type SortKey = 'relevance' | 'price-asc' | 'price-desc' | 'rating';
 
@@ -24,6 +26,10 @@ function sortProducts(list: Product[], key: SortKey) {
 export function ProductGrid({ products, emptyTitle, emptyBody }: { products: Product[]; emptyTitle: string; emptyBody: string }) {
   const [sort, setSort] = useState<SortKey>('relevance');
   const sorted = useMemo(() => sortProducts(products, sort), [products, sort]);
+  const { status } = useCatalog();
+
+  if (status === 'loading') return <GridSkeleton />;
+  if (status === 'error') return <CatalogError />;
 
   if (products.length === 0) {
     return (
