@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 5% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 4% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 5% 7%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 78 100% 62%;
+    --primary-foreground: 240 5% 6%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 12%;
+    --muted-foreground: 240 5% 66%;
+    --accent: 240 4% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.12;
+    --ring: 78 100% 62%;
+    --brand-text: 78 100% 62%;
+    --glass: 0 0% 100% / 0.05;
+    --glass-strong: 240 5% 6% / 0.72;
+    --glow-a: 78 100% 62% / 0.12;
+    --glow-b: 280 90% 60% / 0.12;
+    --radius: 1rem;
+    --chart-1: 78 100% 62%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+
+  .light {
+    --background: 60 10% 97%;
+    --foreground: 240 6% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 8%;
+    --primary: 78 100% 55%;
+    --primary-foreground: 240 6% 8%;
+    --secondary: 60 5% 92%;
+    --secondary-foreground: 240 6% 8%;
+    --muted: 60 5% 92%;
+    --muted-foreground: 240 4% 38%;
+    --accent: 60 5% 90%;
+    --accent-foreground: 240 6% 8%;
+    --border: 240 6% 8% / 0.1;
+    --input: 240 6% 8% / 0.14;
+    --ring: 80 80% 32%;
+    --brand-text: 82 80% 28%;
+    --glass: 0 0% 100% / 0.7;
+    --glass-strong: 0 0% 100% / 0.8;
+    --glow-a: 78 100% 55% / 0.25;
+    --glow-b: 280 90% 60% / 0.1;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    line-height: 1.5;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    line-height: 1.2;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+}
+
+@layer components {
+  .glass {
+    background: hsl(var(--glass));
+    @apply border border-border backdrop-blur-xl;
+  }
+
+  .glass-strong {
+    background: hsl(var(--glass-strong));
+    @apply border-border backdrop-blur-2xl;
+  }
+
+  .text-brand {
+    color: hsl(var(--brand-text));
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent;
+  }
+
+  .container-x {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shimmer {
+    @apply relative overflow-hidden bg-muted;
+  }
+  .shimmer::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+  }
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, hsl(var(--glow-a)), transparent 60%),
+    radial-gradient(50rem 40rem at 100% 10%, hsl(var(--glow-b)), transparent 60%);
+}
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

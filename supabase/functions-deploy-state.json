@@ -1,0 +1,9 @@
+{
+  "projectId": "73353782",
+  "functions": {
+    "send-sms-hook": {
+      "hasChanged": false,
+      "hash": "6c5decdb37a2811155cd255ba7ebd1ff13e680c0d2111004d3197b62d15ae5ec"
+    }
+  }
+}
