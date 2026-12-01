@@ -91,7 +91,26 @@ Manual setup: enable Phone provider + Send SMS Hook (pointing to `send-sms-hook`
 **Frontend**
 - `src/lib/supabase.ts` client; `src/features/auth/` — AuthProvider (session, profile, roles), `RequireAuth` (optional `roles`), `RedirectIfAuthed`, AuthPage (/login, /signup) with Phone OTP (6-box input, 60 s resend timer, rate-limit cooldown messaging), Email/password, Google button; friendly error mapping in `auth-errors.ts`.
 - `src/features/account/` — /account (profile + language), /account/addresses (address book in a side drawer with Province → District → Municipality → Ward picker).
-- `/admin` is staff-only (moderator, finance, admin, super_admin) placeholder.
+- `/admin` is a staff-only console (see audit pass below).
 - Header shows signed-in user; mobile Account tab routes through login.
 
-### Next: Step 3 — Catalog + adaptive product engine
+### Navigation audit + core commerce pass — DONE
+See `docs/NAV_AUDIT.md` for the full route table.
+**Migrations:** `commerce_core_orders_enquiries_kyc`, `admin_order_and_listing_moderation`.
+- `products` (p1–p17 seeded, server price + stock source of truth; public read of active rows, staff read all).
+- `orders` / `order_items` (snapshot) via `place_order(address, method, items)` RPC: COD only, qty 1–20, server prices, stock decrement, free delivery ≥ Rs. 2,000 else Rs. 100. `cancel_order` while `placed`.
+- `inquiries` (offer / contact / booking) for classified, vehicle, property and service listings.
+- KYC: private `kyc-documents` bucket (5 MB, jpg/png/webp/pdf, `<uid>/` folder), `submit_seller_kyc()`, `review_seller(user, decision, note)` (moderator+; grants seller role, audited).
+- Admin: `admin_set_order_status(order, status)` (placed → confirmed → packed → shipped → delivered, cancel before shipping restores stock, COD delivered → escrow released), `admin_set_product_active(product, active)`. Both staff-checked and audited.
+
+**Frontend**
+- Toaster mounted; cart (`lekali.cart.v1`) + wishlist (`lekali.wishlist.v1`) providers; header + mobile tab cart badge.
+- Pages: `/p/:id` product, `/cart`, `/checkout` (auth), `/account/orders|wishlist|enquiries`, `/sell` landing, `/seller` Seller Center (store setup, KYC upload, submit, status), `/admin` console (overview, seller KYC review with signed document links, orders with status actions + pagination, listings moderation), `/protect`, `/help`, `/about` (owner: Devendra Rimal, Ilam Organic).
+- All non-home pages lazy-loaded; per-route error boundary + Suspense; 404 catch-all; guard toasts on redirect; hash links scroll to anchors.
+- ComingSoon placeholder removed.
+
+**Known gaps (next steps)**
+- Storefront still renders the bundled catalog; listing moderation hides items in the database but not yet on the storefront until the catalog reads from `products`.
+- Adaptive listing form for verified sellers, seller order dashboard, disputes queue (escrow step), online payment gateways, Google Maps address pin.
+
+### Next: Step 3 — Catalog + adaptive product engine (read storefront from `products`, seller listing form)

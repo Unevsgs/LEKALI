@@ -1,17 +1,17 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, MapPin, Package, ShieldCheck, User, Wallet } from 'lucide-react';
+import { Heart, LayoutDashboard, LogOut, MapPin, MessagesSquare, Package, ShieldCheck, Store, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { STAFF_ROLES } from '@/features/auth/types';
 
 const nav = [
   { to: '/account', label: 'Profile', icon: User, end: true },
+  { to: '/account/orders', label: 'Orders', icon: Package, end: false },
+  { to: '/account/wishlist', label: 'Wishlist', icon: Heart, end: false },
+  { to: '/account/enquiries', label: 'Enquiries', icon: MessagesSquare, end: false },
   { to: '/account/addresses', label: 'Addresses', icon: MapPin, end: false },
-];
-
-const soon = [
-  { label: 'Orders', icon: Package },
-  { label: 'Wishlist', icon: Heart },
-  { label: 'Wallet & Coins', icon: Wallet },
+  { to: '/seller', label: 'Seller Center', icon: Store, end: false },
 ];
 
 const roleLabel: Record<string, string> = {
@@ -19,13 +19,15 @@ const roleLabel: Record<string, string> = {
 };
 
 export function AccountLayout() {
-  const { profile, user, roles, signOut } = useAuth();
+  const { profile, user, roles, signOut, hasRole } = useAuth();
+  const isStaff = hasRole(STAFF_ROLES);
   const navigate = useNavigate();
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Lekali shopper';
   const initials = displayName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
   async function handleSignOut() {
     await signOut();
+    toast.success('Signed out. See you soon.');
     navigate('/', { replace: true });
   }
 
@@ -65,12 +67,11 @@ export function AccountLayout() {
               <Icon className="h-4 w-4" /> {label}
             </NavLink>
           ))}
-          {soon.map(({ label, icon: Icon }) => (
-            <span key={label} className="flex h-11 shrink-0 cursor-not-allowed items-center gap-3 rounded-xl px-4 text-sm font-medium text-muted-foreground/60">
-              <Icon className="h-4 w-4" /> {label}
-              <span className="ml-auto rounded-full border px-2 text-[10px] uppercase tracking-wider">Soon</span>
-            </span>
-          ))}
+          {isStaff && (
+            <NavLink to="/admin" className="flex h-11 shrink-0 items-center gap-3 rounded-xl border border-primary/30 px-4 text-sm font-bold text-brand transition hover:bg-primary/10">
+              <LayoutDashboard className="h-4 w-4" /> Admin console
+            </NavLink>
+          )}
         </nav>
         <div className="min-w-0 rounded-[24px] border bg-card/30 p-5 md:p-8">
           <Outlet />

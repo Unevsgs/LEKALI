@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
   CalendarClock,
@@ -16,8 +17,9 @@ import { cn } from '@/lib/utils';
 import { discountPercent, formatNPR } from '@/lib/format';
 import { usePreferences, type StringKey } from '@/lib/preferences';
 import type { Product, TemplateType } from './types';
+import { useProductActions } from './useProductActions';
 
-const templateLabel: Record<TemplateType, string> = {
+export const templateLabel: Record<TemplateType, string> = {
   physical: 'In stock',
   perishable: 'Fresh',
   origin: 'Origin verified',
@@ -28,7 +30,7 @@ const templateLabel: Record<TemplateType, string> = {
   property: 'Property',
 };
 
-const ctaKey: Record<TemplateType, StringKey> = {
+export const ctaKey: Record<TemplateType, StringKey> = {
   physical: 'addToCart',
   perishable: 'addToCart',
   origin: 'addToCart',
@@ -47,7 +49,7 @@ function Chip({ children, className }: { children: ReactNode; className?: string
   );
 }
 
-function TemplateDetails({ product }: { product: Product }) {
+export function TemplateDetails({ product }: { product: Product }) {
   switch (product.template) {
     case 'physical':
       return (
@@ -124,7 +126,7 @@ function TemplateDetails({ product }: { product: Product }) {
   }
 }
 
-function priceSuffix(product: Product) {
+export function priceSuffix(product: Product) {
   if (product.template === 'origin') return ` / ${product.unit}`;
   if (product.template === 'service') return ` / ${product.rateUnit}`;
   if (product.template === 'property' && product.listing === 'Rent') return ' / month';
@@ -133,7 +135,7 @@ function priceSuffix(product: Product) {
 
 export function ProductCard({ product, className }: { product: Product; className?: string }) {
   const { t } = usePreferences();
-  const [saved, setSaved] = useState(false);
+  const { saved, toggleWishlist, primary } = useProductActions(product);
   const [loaded, setLoaded] = useState(false);
   const off = discountPercent(product.price, product.originalPrice);
   const isLead = product.template === 'vehicle' || product.template === 'property' || product.template === 'classified';
@@ -142,22 +144,24 @@ export function ProductCard({ product, className }: { product: Product; classNam
   return (
     <article className={cn('group relative flex flex-col overflow-hidden rounded-2xl glass transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_20px_60px_-20px_hsl(var(--primary)/0.25)]', className)}>
       <div className={cn('relative aspect-[4/3] overflow-hidden bg-muted', !loaded && 'shimmer')}>
-        <img src={product.image} alt={product.title} loading="lazy" onLoad={() => setLoaded(true)} className={cn('h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110', loaded ? 'opacity-100' : 'opacity-0')} />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" />
-        <div className="absolute left-3 top-3 flex gap-1.5">
+        <Link to={`/p/${product.id}`} tabIndex={-1} aria-hidden className="block h-full w-full">
+          <img src={product.image} alt={product.title} loading="lazy" onLoad={() => setLoaded(true)} className={cn('h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-110', loaded ? 'opacity-100' : 'opacity-0')} />
+        </Link>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">{templateLabel[product.template]}</span>
           {off > 0 && <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground">-{off}%</span>}
         </div>
         <button
           type="button"
-          onClick={() => setSaved((v) => !v)}
+          onClick={toggleWishlist}
           aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
           aria-pressed={saved}
           className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:scale-110 active:scale-95"
         >
           <Heart className={cn('h-4 w-4 transition', saved && 'fill-pink-500 text-pink-500')} />
         </button>
-        <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] font-medium text-white/90">
+        <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 text-[11px] font-medium text-white/90">
           <MapPin className="h-3 w-3" /> {product.location}
         </div>
       </div>
@@ -172,7 +176,9 @@ export function ProductCard({ product, className }: { product: Product; classNam
               <span className="text-muted-foreground/70">({product.reviews})</span>
             </span>
           </div>
-          <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground">{product.title}</h3>
+          <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground">
+            <Link to={`/p/${product.id}`} className="transition hover:text-brand">{product.title}</Link>
+          </h3>
         </div>
 
         <TemplateDetails product={product} />
@@ -187,6 +193,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
           </div>
           <button
             type="button"
+            onClick={primary}
             aria-label={t(ctaKey[product.template])}
             className="flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition hover:brightness-110 active:scale-95"
           >

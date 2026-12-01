@@ -5,8 +5,8 @@ import { Logo } from './Logo';
 
 const columns = [
   { title: 'Shop', links: categories.slice(0, 6).map((c) => ({ label: c.name, to: `/c/${c.slug}` })) },
-  { title: 'Sell on Lekali', links: [{ label: 'Start selling', to: '/sell' }, { label: 'Seller Center', to: '/sell' }, { label: 'Fees & commission', to: '/sell' }, { label: 'Seller KYC', to: '/sell' }] },
-  { title: 'Help', links: [{ label: 'Lekali Protect', to: '/account' }, { label: 'Track an order', to: '/account' }, { label: 'Returns & refunds', to: '/account' }, { label: 'Contact support', to: '/account' }] },
+  { title: 'Sell on Lekali', links: [{ label: 'Start selling', to: '/sell' }, { label: 'Seller Center', to: '/seller' }, { label: 'Fees & commission', to: '/sell#fees' }, { label: 'Seller KYC', to: '/seller' }] },
+  { title: 'Help', links: [{ label: 'Lekali Protect', to: '/protect' }, { label: 'Track an order', to: '/account/orders' }, { label: 'Returns & refunds', to: '/help#returns' }, { label: 'Contact support', to: '/help#contact' }, { label: 'About Lekali', to: '/about' }] },
 ];
 
 const payments = ['eSewa', 'Khalti', 'Fonepay', 'ConnectIPS', 'Cash on Delivery'];
@@ -39,7 +39,7 @@ export function Footer() {
       </div>
       <div className="border-t">
         <div className="container-x flex flex-col gap-4 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>&copy; 2026 Lekali Pvt. Ltd. Kathmandu, Nepal.</p>
+          <p>&copy; 2026 Lekali Pvt. Ltd. Owned by Devendra Rimal &middot; Ilam Organic. Made in Nepal.</p>
           <ul className="flex flex-wrap gap-2">
             {payments.map((p) => (
               <li key={p} className="rounded-md border px-2.5 py-1 font-medium text-foreground/80">{p}</li>

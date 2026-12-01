@@ -1,5 +1,8 @@
 export type Role = 'buyer' | 'seller' | 'rider' | 'moderator' | 'finance' | 'admin' | 'super_admin';
 
+export const STAFF_ROLES: Role[] = ['moderator', 'finance', 'admin', 'super_admin'];
+export const MODERATION_ROLES: Role[] = ['moderator', 'admin', 'super_admin'];
+
 export interface Profile {
   id: string;
   full_name: string | null;

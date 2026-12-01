@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Moon, ShieldCheck, ShoppingCart, Sun, Truck, User } from 'lucide-react';
 import { usePreferences } from '@/lib/preferences';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useCart } from '@/features/cart/CartProvider';
 import { Logo } from './Logo';
 import { MegaMenu } from './MegaMenu';
 import { SearchBar } from './SearchBar';
@@ -23,6 +24,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 export function Header() {
   const { t, theme, toggleTheme, lang, toggleLang } = usePreferences();
   const { user, profile } = useAuth();
+  const { count } = useCart();
   const firstName = (profile?.full_name || user?.email?.split('@')[0] || '').split(' ')[0];
   const [params] = useSearchParams();
   const q = params.get('q') ?? '';
@@ -64,8 +66,11 @@ export function Header() {
             <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
               {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </IconButton>
-            <Link to="/cart" aria-label={t('cart')} className="hidden h-10 w-10 place-items-center rounded-full text-foreground transition hover:bg-muted md:grid">
+            <Link to="/cart" aria-label={`${t('cart')} (${count})`} className="relative hidden h-10 w-10 place-items-center rounded-full text-foreground transition hover:bg-muted md:grid">
               <ShoppingCart className="h-[18px] w-[18px]" />
+              {count > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{count > 99 ? '99+' : count}</span>
+              )}
             </Link>
             <Link to="/sell" className="hidden h-10 items-center rounded-full border px-4 text-sm font-medium text-foreground transition hover:border-primary/50 hover:text-brand xl:flex">
               {t('startSelling')}

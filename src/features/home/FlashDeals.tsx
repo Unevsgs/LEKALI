@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { Flame } from 'lucide-react';
 import { discountPercent, formatNPR } from '@/lib/format';
 import { usePreferences } from '@/lib/preferences';
@@ -68,6 +69,7 @@ export function FlashDeals() {
               transition={{ delay: i * 0.05 }}
               className="group w-[180px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#0A0A0B] lg:w-auto"
             >
+              <Link to={`/p/${product.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF3D]">
               <div className="relative aspect-square overflow-hidden">
                 <img src={product.image} alt={product.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                 <span className="absolute left-2 top-2 rounded-full bg-pink-500 px-2 py-0.5 text-[11px] font-bold text-white">
@@ -87,6 +89,7 @@ export function FlashDeals() {
                   <p className="mt-1 text-[11px] text-white/60">{soldPercent}% claimed</p>
                 </div>
               </div>
+              </Link>
             </motion.article>
           ))}
         </div>

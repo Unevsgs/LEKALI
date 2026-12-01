@@ -1,79 +1,86 @@
+import { lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Store } from 'lucide-react';
 import { PreferencesProvider } from '@/lib/preferences';
+import { Toaster } from '@/components/ui/sonner';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { HomePage } from '@/features/home/HomePage';
-import { CategoriesPage } from '@/features/catalog/CategoriesPage';
-import { CategoryPage } from '@/features/catalog/CategoryPage';
-import { SearchPage } from '@/features/catalog/SearchPage';
-import { ComingSoonPage } from '@/features/misc/ComingSoonPage';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
-import { AuthPage } from '@/features/auth/AuthPage';
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
-import { AccountLayout } from '@/features/account/AccountLayout';
-import { ProfilePage } from '@/features/account/ProfileForm';
-import { AddressBook } from '@/features/account/AddressBook';
+import { CartProvider } from '@/features/cart/CartProvider';
+import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
+import { MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
+
+const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) =>
+  lazy(() => loader().then((m) => ({ default: m[name] })));
+
+const CategoriesPage = named(() => import('@/features/catalog/CategoriesPage'), 'CategoriesPage');
+const CategoryPage = named(() => import('@/features/catalog/CategoryPage'), 'CategoryPage');
+const SearchPage = named(() => import('@/features/catalog/SearchPage'), 'SearchPage');
+const ProductPage = named(() => import('@/features/catalog/ProductPage'), 'ProductPage');
+const CartPage = named(() => import('@/features/cart/CartPage'), 'CartPage');
+const CheckoutPage = named(() => import('@/features/cart/CheckoutPage'), 'CheckoutPage');
+const AuthPage = lazy(() => import('@/features/auth/AuthPage').then((m) => ({ default: m.AuthPage })));
+const AccountLayout = named(() => import('@/features/account/AccountLayout'), 'AccountLayout');
+const ProfilePage = named(() => import('@/features/account/ProfileForm'), 'ProfilePage');
+const AddressBook = named(() => import('@/features/account/AddressBook'), 'AddressBook');
+const OrdersPage = named(() => import('@/features/account/OrdersPage'), 'OrdersPage');
+const WishlistPage = named(() => import('@/features/account/WishlistPage'), 'WishlistPage');
+const EnquiriesPage = named(() => import('@/features/account/EnquiriesPage'), 'EnquiriesPage');
+const SellPage = named(() => import('@/features/seller/SellPage'), 'SellPage');
+const SellerCenter = named(() => import('@/features/seller/SellerCenter'), 'SellerCenter');
+const AdminLayout = named(() => import('@/features/admin/AdminLayout'), 'AdminLayout');
+const AdminOverview = named(() => import('@/features/admin/AdminOverview'), 'AdminOverview');
+const SellerReview = named(() => import('@/features/admin/SellerReview'), 'SellerReview');
+const AdminOrders = named(() => import('@/features/admin/AdminOrders'), 'AdminOrders');
+const AdminListings = named(() => import('@/features/admin/AdminListings'), 'AdminListings');
+const ProtectPage = named(() => import('@/features/misc/InfoPages'), 'ProtectPage');
+const HelpPage = named(() => import('@/features/misc/InfoPages'), 'HelpPage');
+const AboutPage = named(() => import('@/features/misc/InfoPages'), 'AboutPage');
 
 function App() {
   return (
     <PreferencesProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppLayout />}>
-              <Route index element={<HomePage />} />
-              <Route path="categories" element={<CategoriesPage />} />
-              <Route path="c/:slug" element={<CategoryPage />} />
-              <Route path="search" element={<SearchPage />} />
-              <Route path="login" element={<RedirectIfAuthed><AuthPage mode="signin" /></RedirectIfAuthed>} />
-              <Route path="signup" element={<RedirectIfAuthed><AuthPage mode="signup" /></RedirectIfAuthed>} />
-              <Route path="account" element={<RequireAuth><AccountLayout /></RequireAuth>}>
-                <Route index element={<ProfilePage />} />
-                <Route path="addresses" element={<AddressBook />} />
-              </Route>
-              <Route
-                path="admin"
-                element={
-                  <RequireAuth roles={['moderator', 'finance', 'admin', 'super_admin']}>
-                    <ComingSoonPage
-                      icon={LayoutDashboard}
-                      eyebrow="Admin Console"
-                      title="Operations dashboard"
-                      body="The staff console arrives in a later step: approvals, disputes, payouts and analytics."
-                      features={['KYC and listing approvals', 'Dispute resolution', 'Escrow and payout ledger', 'Audit trail']}
-                    />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="sell"
-                element={
-                  <ComingSoonPage
-                    icon={Store}
-                    eyebrow="Seller Center"
-                    title="Start selling on Lekali"
-                    body="Seller onboarding is being built next. Soon you will verify your shop and list anything, with a form that adapts to what you sell."
-                    features={['Quick KYC with citizenship or PAN/VAT', 'Listing form that adapts per category', 'Sales analytics and inventory alerts', 'Payouts to bank, eSewa or Khalti']}
-                  />
-                }
-              />
-              <Route
-                path="cart"
-                element={
-                  <ComingSoonPage
-                    icon={ShoppingCart}
-                    eyebrow="Cart & Checkout"
-                    title="Your cart is on its way"
-                    body="Checkout is coming soon, with Nepal-wide delivery and every payment held safely by Lekali Protect until you confirm delivery."
-                    features={['One cart across many sellers', 'Province to ward address picker', 'eSewa, Khalti, Fonepay, ConnectIPS, COD', 'Live order tracking']}
-                  />
-                }
-              />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <CartProvider>
+          <WishlistProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<AppLayout />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="categories" element={<CategoriesPage />} />
+                  <Route path="c/:slug" element={<CategoryPage />} />
+                  <Route path="search" element={<SearchPage />} />
+                  <Route path="p/:id" element={<ProductPage />} />
+                  <Route path="cart" element={<CartPage />} />
+                  <Route path="checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
+                  <Route path="login" element={<RedirectIfAuthed><AuthPage mode="signin" /></RedirectIfAuthed>} />
+                  <Route path="signup" element={<RedirectIfAuthed><AuthPage mode="signup" /></RedirectIfAuthed>} />
+                  <Route path="account" element={<RequireAuth><AccountLayout /></RequireAuth>}>
+                    <Route index element={<ProfilePage />} />
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="wishlist" element={<WishlistPage />} />
+                    <Route path="enquiries" element={<EnquiriesPage />} />
+                    <Route path="addresses" element={<AddressBook />} />
+                  </Route>
+                  <Route path="sell" element={<SellPage />} />
+                  <Route path="seller" element={<RequireAuth><SellerCenter /></RequireAuth>} />
+                  <Route path="admin" element={<RequireAuth roles={STAFF_ROLES}><AdminLayout /></RequireAuth>}>
+                    <Route index element={<AdminOverview />} />
+                    <Route path="sellers" element={<RequireAuth roles={MODERATION_ROLES}><SellerReview /></RequireAuth>} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="listings" element={<RequireAuth roles={MODERATION_ROLES}><AdminListings /></RequireAuth>} />
+                  </Route>
+                  <Route path="protect" element={<ProtectPage />} />
+                  <Route path="help" element={<HelpPage />} />
+                  <Route path="about" element={<AboutPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Routes>
+              <Toaster />
+            </BrowserRouter>
+          </WishlistProvider>
+        </CartProvider>
       </AuthProvider>
     </PreferencesProvider>
   );
