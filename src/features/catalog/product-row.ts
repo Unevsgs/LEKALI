@@ -51,6 +51,7 @@ export function rowToProduct(row: ProductRow): Product {
     originalPrice: row.original_price ?? undefined,
     image: row.image,
     seller: row.seller_name,
+    sellerId: row.seller_id ?? undefined,
     verified: row.seller_verified,
     rating: Number(row.rating),
     reviews: row.reviews,

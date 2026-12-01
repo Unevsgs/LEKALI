@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, MapPin, Phone, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
@@ -113,6 +114,7 @@ export function SellerOrders() {
                         <p className="text-xs text-muted-foreground">Your items</p>
                         <p className="font-display text-lg font-bold text-foreground">{formatNPR(yourTotal)}</p>
                       </div>
+                      <Link to={`/orders/${o.id}`} className="inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-bold text-foreground transition hover:bg-muted">Details & map</Link>
                       {step && (
                         <button type="button" disabled={busy === o.id} onClick={() => advance(o)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
                           {busy === o.id && <Loader2 className="h-4 w-4 animate-spin" />} {step.label}

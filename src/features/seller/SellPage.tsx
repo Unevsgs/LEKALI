@@ -11,9 +11,9 @@ const steps = [
 
 const fees = [
   { category: 'Ilam tea, honey, handicrafts', rate: '5%' },
-  { category: 'Fashion, beauty, home', rate: '8%' },
-  { category: 'Electronics, computers', rate: '4%' },
-  { category: 'Second-hand, vehicles, property', rate: 'Free to list' },
+  { category: 'Fashion, electronics, home, fresh food', rate: '8%' },
+  { category: 'Digital products', rate: '10%' },
+  { category: 'Classifieds, services, vehicles, property', rate: 'Free' },
 ];
 
 export function SellPage() {

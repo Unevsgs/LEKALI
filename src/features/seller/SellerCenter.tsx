@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Clock, Package, Receipt, ShieldAlert, ShieldCheck, Store, XCircle } from 'lucide-react';
+import { BadgeCheck, Clock, Package, Receipt, ShieldAlert, ShieldCheck, Sparkles, Store, Wallet, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { PageHeading } from '@/components/EmptyState';
@@ -9,6 +9,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { KycPanel } from './KycPanel';
 import { MyListings } from './MyListings';
 import { SellerOrders } from './SellerOrders';
+import { SellerPayouts } from './SellerPayouts';
+import { TrustProfileForm } from './TrustProfileForm';
 import { StoreSetupForm } from './StoreSetupForm';
 import { SELLER_COLUMNS, type KycStatus, type SellerProfile } from './seller-types';
 
@@ -22,6 +24,8 @@ const statusCopy: Record<KycStatus, { icon: typeof Clock; title: string; body: s
 const tabs = [
   { id: 'listings', label: 'Listings', icon: Package },
   { id: 'orders', label: 'Orders', icon: Receipt },
+  { id: 'payouts', label: 'Payouts', icon: Wallet },
+  { id: 'trust', label: 'Trust profile', icon: Sparkles },
   { id: 'verification', label: 'Verification', icon: ShieldCheck },
 ] as const;
 
@@ -115,7 +119,7 @@ export function SellerCenter() {
           <h1 className="flex items-center gap-2 truncate font-display text-3xl font-bold tracking-[-0.03em] text-foreground">
             {seller.store_name} {seller.verified && <BadgeCheck className="h-6 w-6 shrink-0 text-brand" />}
           </h1>
-          <p className="text-sm text-muted-foreground">lekali.com/store/{seller.store_slug} · {seller.seller_type === 'business' ? 'Business' : 'Individual'}</p>
+          <Link to={`/store/${seller.store_slug}`} className="text-sm text-muted-foreground hover:text-brand">lekali.com/store/{seller.store_slug} · {seller.seller_type === 'business' ? 'Business' : 'Individual'}</Link>
         </div>
       </div>
 
@@ -137,6 +141,8 @@ export function SellerCenter() {
           <div className="mt-8">
             {tab === 'listings' && <MyListings />}
             {tab === 'orders' && <SellerOrders />}
+            {tab === 'payouts' && <SellerPayouts />}
+            {tab === 'trust' && <TrustProfileForm seller={seller} onSaved={load} />}
             {tab === 'verification' && overview}
           </div>
         </>

@@ -10,7 +10,7 @@ import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
 import { CatalogProvider } from '@/features/catalog/CatalogProvider';
 import { CartProvider } from '@/features/cart/CartProvider';
 import { WishlistProvider } from '@/features/wishlist/WishlistProvider';
-import { MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
+import { FINANCE_ROLES, MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
 
 const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) =>
   lazy(() => loader().then((m) => ({ default: m[name] })));
@@ -35,6 +35,14 @@ const AdminOverview = named(() => import('@/features/admin/AdminOverview'), 'Adm
 const SellerReview = named(() => import('@/features/admin/SellerReview'), 'SellerReview');
 const AdminOrders = named(() => import('@/features/admin/AdminOrders'), 'AdminOrders');
 const AdminListings = named(() => import('@/features/admin/AdminListings'), 'AdminListings');
+const AdminDisputes = named(() => import('@/features/admin/AdminDisputes'), 'AdminDisputes');
+const AdminPayouts = named(() => import('@/features/admin/AdminPayouts'), 'AdminPayouts');
+const AdminUsers = named(() => import('@/features/admin/AdminUsers'), 'AdminUsers');
+const AdminStores = named(() => import('@/features/admin/AdminStores'), 'AdminStores');
+const AdminCommission = named(() => import('@/features/admin/AdminCommission'), 'AdminCommission');
+const AdminAudit = named(() => import('@/features/admin/AdminAudit'), 'AdminAudit');
+const OrderDetailPage = named(() => import('@/features/orders/OrderDetailPage'), 'OrderDetailPage');
+const StorePage = named(() => import('@/features/store/StorePage'), 'StorePage');
 const ProtectPage = named(() => import('@/features/misc/InfoPages'), 'ProtectPage');
 const HelpPage = named(() => import('@/features/misc/InfoPages'), 'HelpPage');
 const AboutPage = named(() => import('@/features/misc/InfoPages'), 'AboutPage');
@@ -65,6 +73,8 @@ function App() {
                     <Route path="enquiries" element={<EnquiriesPage />} />
                     <Route path="addresses" element={<AddressBook />} />
                   </Route>
+                  <Route path="orders/:id" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+                  <Route path="store/:slug" element={<StorePage />} />
                   <Route path="sell" element={<SellPage />} />
                   <Route path="seller" element={<RequireAuth><SellerCenter /></RequireAuth>} />
                   <Route path="admin" element={<RequireAuth roles={STAFF_ROLES}><AdminLayout /></RequireAuth>}>
@@ -72,6 +82,12 @@ function App() {
                     <Route path="sellers" element={<RequireAuth roles={MODERATION_ROLES}><SellerReview /></RequireAuth>} />
                     <Route path="orders" element={<AdminOrders />} />
                     <Route path="listings" element={<RequireAuth roles={MODERATION_ROLES}><AdminListings /></RequireAuth>} />
+                    <Route path="disputes" element={<AdminDisputes />} />
+                    <Route path="payouts" element={<RequireAuth roles={FINANCE_ROLES}><AdminPayouts /></RequireAuth>} />
+                    <Route path="users" element={<AdminUsers />} />
+                    <Route path="stores" element={<RequireAuth roles={MODERATION_ROLES}><AdminStores /></RequireAuth>} />
+                    <Route path="commission" element={<AdminCommission />} />
+                    <Route path="audit" element={<AdminAudit />} />
                   </Route>
                   <Route path="protect" element={<ProtectPage />} />
                   <Route path="help" element={<HelpPage />} />

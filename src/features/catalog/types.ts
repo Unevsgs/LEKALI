@@ -28,6 +28,7 @@ interface ProductBase {
   originalPrice?: number;
   image: string;
   seller: string;
+  sellerId?: string;
   verified: boolean;
   rating: number;
   reviews: number;

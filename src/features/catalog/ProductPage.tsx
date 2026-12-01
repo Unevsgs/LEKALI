@@ -14,6 +14,7 @@ import { ctaKey, priceSuffix, TemplateDetails, templateLabel } from './ProductCa
 import { ProductRail } from '@/features/home/ProductRail';
 import { EnquiryDialog } from './EnquiryDialog';
 import { useProductActions } from './useProductActions';
+import { SellerTrustCard } from '@/features/store/SellerTrustCard';
 
 const assurances = [
   { icon: ShieldCheck, title: 'Lekali Protect', body: 'Payment is held until you confirm delivery.' },
@@ -95,7 +96,11 @@ function ProductView({ product }: { product: Product }) {
 
         <div>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{product.seller}</span>
+            {product.sellerId ? (
+              <a href="#seller-trust" className="font-medium text-foreground underline-offset-4 hover:text-brand hover:underline">{product.seller}</a>
+            ) : (
+              <span className="font-medium text-foreground">{product.seller}</span>
+            )}
             {product.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-brand"><BadgeCheck className="h-3.5 w-3.5" /> Verified</span>}
             <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {product.location}</span>
           </div>
@@ -157,6 +162,8 @@ function ProductView({ product }: { product: Product }) {
               </li>
             ))}
           </ul>
+
+          {product.sellerId && <div id="seller-trust" className="scroll-mt-28"><SellerTrustCard sellerId={product.sellerId} /></div>}
         </div>
       </div>
     </div>

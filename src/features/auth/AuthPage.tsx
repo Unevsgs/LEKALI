@@ -11,12 +11,12 @@ import { PhoneOtpForm } from './PhoneOtpForm';
 type Method = 'phone' | 'email';
 
 const methods: { id: Method; label: string; icon: typeof Mail }[] = [
-  { id: 'phone', label: 'Phone', icon: Smartphone },
   { id: 'email', label: 'Email', icon: Mail },
+  { id: 'phone', label: 'Phone', icon: Smartphone },
 ];
 
 export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
-  const [method, setMethod] = useState<Method>('phone');
+  const [method, setMethod] = useState<Method>('email');
   const signup = mode === 'signup';
 
   return (
@@ -25,10 +25,16 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
       title={signup ? 'Join Lekali' : 'Sign in to Lekali'}
       subtitle={
         signup
-          ? 'Buy safely with Lekali Protect, save favourites and track every order.'
-          : 'Use your +977 mobile number for a quick one-time code, or sign in with email.'
+          ? 'Create your account in one tap with Google. Buy safely with Lekali Protect and track every order.'
+          : 'One tap with your Google account. Your orders, wishlist and store are waiting.'
       }
     >
+      <GoogleButton />
+
+      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-muted-foreground">
+        <span className="h-px flex-1 bg-border" /> or use <span className="h-px flex-1 bg-border" />
+      </div>
+
       <div role="tablist" aria-label="Sign-in method" className="relative grid grid-cols-2 rounded-xl border bg-muted/40 p-1">
         {methods.map(({ id, label, icon: Icon }) => (
           <button
@@ -56,11 +62,6 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
         )}
       </div>
 
-      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-      </div>
-
-      <GoogleButton />
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         {signup ? 'Already have an account? ' : 'New to Lekali? '}

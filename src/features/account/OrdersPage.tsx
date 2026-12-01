@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Package, RefreshCw } from 'lucide-react';
+import { Loader2, MapPinned, Package, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
@@ -131,6 +131,11 @@ export function OrdersPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4 text-sm">
                   <span className="text-muted-foreground">Cash on delivery · to {o.shipping_address.municipality}-{o.shipping_address.ward}, {o.shipping_address.district}</span>
                   <span className="ml-auto font-bold text-foreground">{formatNPR(o.total)}</span>
+                  {o.status !== 'cancelled' && (
+                    <Link to={`/orders/${o.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:brightness-110">
+                      <MapPinned className="h-3.5 w-3.5" /> Track & manage
+                    </Link>
+                  )}
                   {o.status === 'placed' && (
                     <button type="button" disabled={pending === o.id} onClick={() => cancel(o)} className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold text-destructive transition hover:bg-destructive/10 disabled:opacity-50">
                       {pending === o.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Cancel

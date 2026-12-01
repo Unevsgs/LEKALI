@@ -1,14 +1,20 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { BadgeCheck, LayoutDashboard, Package, ShieldCheck, Tags } from 'lucide-react';
+import { BadgeCheck, Gavel, History, LayoutDashboard, Package, Percent, ShieldCheck, Store, Tags, Users, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
+import { FINANCE_ROLES, MODERATION_ROLES, STAFF_ROLES } from '@/features/auth/types';
 
 const nav = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, roles: STAFF_ROLES },
   { to: '/admin/sellers', label: 'Seller KYC', icon: BadgeCheck, end: false, roles: MODERATION_ROLES },
   { to: '/admin/orders', label: 'Orders', icon: Package, end: false, roles: STAFF_ROLES },
+  { to: '/admin/disputes', label: 'Disputes', icon: Gavel, end: false, roles: STAFF_ROLES },
+  { to: '/admin/payouts', label: 'Escrow & payouts', icon: Wallet, end: false, roles: FINANCE_ROLES },
   { to: '/admin/listings', label: 'Listings', icon: Tags, end: false, roles: MODERATION_ROLES },
+  { to: '/admin/stores', label: 'Stores & trust', icon: Store, end: false, roles: MODERATION_ROLES },
+  { to: '/admin/users', label: 'Users & roles', icon: Users, end: false, roles: STAFF_ROLES },
+  { to: '/admin/commission', label: 'Commission', icon: Percent, end: false, roles: STAFF_ROLES },
+  { to: '/admin/audit', label: 'Activity log', icon: History, end: false, roles: STAFF_ROLES },
 ];
 
 export function AdminLayout() {

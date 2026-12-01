@@ -9,10 +9,13 @@ export interface SellerProfile {
   business_address: string | null;
   kyc_status: KycStatus;
   verified: boolean;
+  facebook_url: string | null;
+  facebook_verified: boolean;
+  bio: string | null;
   created_at: string;
 }
 
-export const SELLER_COLUMNS = 'user_id, store_name, store_slug, seller_type, pan_vat_number, business_address, kyc_status, verified, created_at';
+export const SELLER_COLUMNS = 'user_id, store_name, store_slug, seller_type, pan_vat_number, business_address, kyc_status, verified, facebook_url, facebook_verified, bio, created_at';
 
 export type DocType = 'citizenship_front' | 'citizenship_back' | 'pan_certificate' | 'vat_certificate' | 'company_registration';
 

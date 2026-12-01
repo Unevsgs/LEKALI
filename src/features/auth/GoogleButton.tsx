@@ -15,20 +15,36 @@ function GoogleMark() {
   );
 }
 
+function isEmbedded() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function GoogleButton() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openedTab, setOpenedTab] = useState(false);
+  const embedded = isEmbedded();
 
   async function onClick() {
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithOAuth({
+    const { data, error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/account` },
+      options: { redirectTo: `${window.location.origin}/account`, skipBrowserRedirect: embedded },
     });
     if (err) {
       setBusy(false);
       setError(describeAuthError(err));
+      return;
+    }
+    if (embedded) {
+      setBusy(false);
+      if (data?.url && window.open(data.url, '_blank', 'noopener')) setOpenedTab(true);
+      else setError('Your browser blocked the Google window. Open Lekali in its own tab and try again.');
     }
   }
 
@@ -38,11 +54,16 @@ export function GoogleButton() {
         type="button"
         onClick={onClick}
         disabled={busy}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border bg-background/60 text-[15px] font-medium text-foreground transition hover:border-foreground/30 hover:bg-muted/60 active:scale-[0.99] disabled:opacity-60"
+        className="group relative flex h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-white text-[15px] font-bold text-neutral-900 shadow-[0_10px_40px_-12px_rgba(198,255,61,0.45)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgba(198,255,61,0.6)] active:scale-[0.99] disabled:opacity-60"
       >
+        <span aria-hidden className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/5 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />}
         Continue with Google
       </button>
+      {openedTab && <Notice tone="success">Google sign-in opened in a new tab. Finish there and you will land in your account.</Notice>}
+      {embedded && !openedTab && !error && (
+        <p className="text-center text-xs leading-[1.5] text-muted-foreground">You are viewing a preview. Google sign-in opens in a new tab here, and works directly on the live site.</p>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
